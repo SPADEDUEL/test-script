@@ -4555,12 +4555,12 @@ do
                     c = lp.Character
                     hrp = c and c:FindFirstChild("HumanoidRootPart")
                     if hrp then
-                        local vel = hrp.Velocity
-                        hrp.Velocity = vel * 3000 + Vector3.new(0, 3000, 0)
+                        local vel = hrp.AssemblyLinearVelocity
+                        hrp.AssemblyLinearVelocity = vel * 3000 + Vector3.new(0, 3000, 0)
                         RunService.RenderStepped:Wait()
-                        hrp.Velocity = vel
+                        hrp.AssemblyLinearVelocity = vel
                         RunService.Stepped:Wait()
-                        hrp.Velocity = vel + Vector3.new(0, movel, 0)
+                        hrp.AssemblyLinearVelocity = vel + Vector3.new(0, movel, 0)
                         movel = -movel
                     end
                 end
@@ -4594,15 +4594,15 @@ RunService.Heartbeat:Connect(function()
     if not infJumpActive then return end
     local char = lp.Character; if not char then return end
     local hrp = char:FindFirstChild("HumanoidRootPart")
-    if hrp and hrp.Velocity.Y < -clampFallSpeed then
-        hrp.Velocity = Vector3.new(hrp.Velocity.X, -clampFallSpeed, hrp.Velocity.Z)
+    if hrp and hrp.AssemblyLinearVelocity.Y < -clampFallSpeed then
+        hrp.AssemblyLinearVelocity = Vector3.new(hrp.AssemblyLinearVelocity.X, -clampFallSpeed, hrp.AssemblyLinearVelocity.Z)
     end
 end)
 UIS.JumpRequest:Connect(function()
     if not infJumpActive then return end
     local char = lp.Character; if not char then return end
     local hrp = char:FindFirstChild("HumanoidRootPart")
-    if hrp then hrp.Velocity = Vector3.new(hrp.Velocity.X, jumpForce, hrp.Velocity.Z) end
+    if hrp then hrp.AssemblyLinearVelocity = Vector3.new(hrp.AssemblyLinearVelocity.X, jumpForce, hrp.AssemblyLinearVelocity.Z) end
 end)
 ToggleSaved("Combat", "Inf Jump", "infJump", true, function(v)
     infJumpActive = v
