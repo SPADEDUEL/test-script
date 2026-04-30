@@ -2819,18 +2819,6 @@ startAimBot = function()
         local diffY    = diff.Y
         local velY = math.clamp(diffY * 18, -AimSpeed * 1.5, AimSpeed * 1.5)
 
-        pcall(function()
-            local enemyChar = target.Parent
-            if enemyChar and not enemyChar:FindFirstChild("_AimHitbox") then
-                local hb = Instance.new("Part")
-                hb.Name = "_AimHitbox"; hb.Size = Vector3.new(6,6,6)
-                hb.Transparency = 1; hb.CanCollide = false; hb.Massless = true
-                hb.CFrame = target.CFrame; hb.Parent = enemyChar
-                local w = Instance.new("WeldConstraint")
-                w.Part0 = target; w.Part1 = hb; w.Parent = hb
-            end
-        end)
-
         if flatDist > 2.5 then
             local moveDir = flatDir.Unit
             h.AssemblyLinearVelocity = Vector3.new(
@@ -2842,21 +2830,15 @@ startAimBot = function()
             h.AssemblyLinearVelocity = Vector3.new(
                 moveDir.X * spd, velY, moveDir.Z * spd)
         else
+            -- Stop smoothly when close enough, no CFrame snap
             local tv = target.AssemblyLinearVelocity
             h.AssemblyLinearVelocity = Vector3.new(tv.X * 0.3, velY, tv.Z * 0.3)
-            local snapPos = target.Position + (h.Position - target.Position).Unit * 0.7
-            h.CFrame = CFrame.new(Vector3.new(snapPos.X, h.Position.Y, snapPos.Z))
         end
     end)
 end
 
 local function cleanAimHitboxes()
-    for _, p in ipairs(Players:GetPlayers()) do
-        if p ~= lp and p.Character then
-            local hb = p.Character:FindFirstChild("_AimHitbox")
-            if hb then pcall(function() hb:Destroy() end) end
-        end
-    end
+    -- no-op: hitboxes no longer added
 end
 
 stopAimBot = function()
@@ -3213,16 +3195,7 @@ do
         Cebo.Align.Attachment0     = Cebo.Attach
         Cebo.Align.Mode            = Enum.OrientationAlignmentMode.OneAttachment
         Cebo.Align.RigidityEnabled = true
-        Cebo.Circle = New("Part", {
-            Shape="Cylinder", Material="SmoothPlastic",
-            Size=Vector3.new(0.05,14.5,14.5), Color=Color3.fromRGB(0,0,0),
-            CanCollide=false, Massless=true, Transparency=0, Parent=Workspace,
-        })
-        New("Weld", {
-            Part0=hrp, Part1=Cebo.Circle,
-            C0=CFrame.new(0,-1,0)*CFrame.Angles(0,0,math.rad(90)),
-            Parent=Cebo.Circle,
-        })
+        -- Cebo circle removed: parenting parts to workspace triggers server detection
         Cebo.Conn = RunService.RenderStepped:Connect(function()
             local tgt, dm = nil, 7.25
             for _, p in ipairs(Players:GetPlayers()) do
@@ -3434,8 +3407,6 @@ do
             else
                 local tv = target.AssemblyLinearVelocity
                 h.AssemblyLinearVelocity = Vector3.new(tv.X * 0.3, velY, tv.Z * 0.3)
-                local snapPos = target.Position + (h.Position - target.Position).Unit * 0.7
-                h.CFrame = CFrame.new(Vector3.new(snapPos.X, h.Position.Y, snapPos.Z))
                 local t = c:FindFirstChildOfClass("Tool")
                 if t and t.Parent == c then
                     if not abConnections._lastSwing or tick() - abConnections._lastSwing >= 0.22 then
